@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เกมเจ้ากระรอกน้อยกับผลไม้ปริศนา</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sriracha & Itim สำหรับฟอนต์แนวเด็กๆ น่ารัก -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Sriracha&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Itim', 'Sriracha', sans-serif;
+            background-color: #FDFBF7;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* แอนิเมชันน่ารักๆ สำหรับเด็ก */
+        @keyframes pop {
+            0% { transform: scale(0.9); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        /* เอฟเฟกต์การสั่นเวลาตอบผิด */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        /* คลาสสปินเนอร์สำหรับเวลาเล่นเสียง */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+        .pulse-speaker {
+            animation: pulse-ring 1.5s infinite;
+        }
+        /* แอนิเมชันสำหรับคำศัพท์ด่าน 1 */
+        @keyframes word-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .animate-word-bounce {
+            animation: word-bounce 0.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden text-amber-900 bg-gradient-to-b from-amber-50 to-orange-100/70">
+
+    <!-- Header ด้านบน -->
+    <header class="p-4 flex flex-col sm:flex-row justify-between items-center bg-white/95 backdrop-blur-sm shadow-sm border-b border-orange-100 z-10 gap-3">
+        <div class="flex items-center space-x-2 cursor-pointer" onclick="goToMenu()">
+            <span class="text-3xl animate-float">🐿️</span>
+            <h1 class="text-xl md:text-2xl font-bold text-orange-600 tracking-wide">เจ้ากระรอกน้อยกับผลไม้ปริศนา</h1>
+        </div>
+        <div class="flex items-center space-x-2">
+            <!-- ปุ่มสลับเลือกเครื่องยนต์เสียงอ่าน -->
+            <button id="voiceEngineBtn" onclick="toggleVoiceEngine()" class="text-xs bg-orange-100 hover:bg-orange-200 text-orange-800 px-3 py-2 rounded-full font-bold transition-all border border-orange-200">
+                🤖 เสียงอ่าน: ระบบออนไลน์
+            </button>
+            <!-- ปุ่มปิดเปิดเสียงเอฟเฟกต์ -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="bg-amber-100 hover:bg-amber-200 p-2 rounded-full transition-all text-xl" title="เปิด/ปิดเสียง">
+                🔊
+            </button>
+            <!-- ปุ่มรีเซ็ตข้อมูลเกม -->
+            <button onclick="confirmResetProgress()" class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 rounded-full transition-all font-bold">
+                🔄 รีเซ็ตด่าน
+            </button>
+        </div>
+    </header>
+
+    <!-- พื้นที่แสดงผลหลักของเกม -->
+    <main class="flex-grow flex items-center justify-center p-3 md:p-6 max-w-7xl mx-auto w-full">
+        
+        <!-- 1. หน้าจอเมนูหลัก (Main Menu) -->
+        <section id="screen-menu" class="w-full max-w-3xl bg-white rounded-3xl p-6 md:p-8 shadow-xl border-4 border-amber-200 text-center animate-pop">
+            <div class="mb-5">
+                <span class="text-7xl md:text-8xl block animate-float">🐿️🍎✨</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-orange-600 mt-4">กระรอกน้อยกับผลไม้ปริศนา</h2>
+                <p class="text-amber-700/80 mt-2 text-base md:text-lg">มาเรียนรู้คำศัพท์จากนิทานเรื่อง เจ้ากระรอกน้อยกับผลไม้ปริศนา กันนะคะ</p>
+            </div>
+
+            <!-- ด่านต่างๆ ให้เลือกเล่น -->
+            <div class="space-y-3.5 text-left max-w-2xl mx-auto">
+                <h3 class="font-bold text-lg text-amber-800 px-1">🌟 ระดับความท้าทาย</h3>
+                
+                <!-- ด่าน 1 -->
+                <button onclick="startLevel(1)" id="btn-lv1" class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-white rounded-2xl shadow-md transform active:scale-95 transition-all">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-3xl">🗣️</span>
+                        <div class="text-left">
+                            <div class="font-bold text-lg">ด่าน 1: กิจกรรมให้อ่านคำตาม</div>
+                        </div>
+                    </div>
+                    <span class="text-xl">👉</span>
+                </button>
+
+                <!-- ด่าน 2 -->
+                <button onclick="startLevel(2)" id="btn-lv2" class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white rounded-2xl shadow-md transform active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-3xl">🔊</span>
+                        <div class="text-left">
+                            <div class="font-bold text-lg">ด่าน 2: ฟังคำศัพท์แล้วเลือกภาพที่ตรงกัน</div>
+                        </div>
+                    </div>
+                    <span id="lock-lv2" class="text-xl">🔒</span>
+                </button>
+
+                <!-- ด่าน 3 -->
+                <button onclick="startLevel(3)" id="btn-lv3" class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white rounded-2xl shadow-md transform active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-3xl">🖼️</span>
+                        <div class="text-left">
+                            <div class="font-bold text-lg">ด่าน 3: ดูรูปภาพแล้วเลือกคำที่ถูกต้อง</div>
+                        </div>
+                    </div>
+                    <span id="lock-lv3" class="text-xl">🔒</span>
+                </button>
+
+                <!-- ด่าน 4 -->
+                <button onclick="startLevel(4)" id="btn-lv4" class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-indigo-400 to-purple-500 hover:from-indigo-500 hover:to-purple-600 text-white rounded-2xl shadow-md transform active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-3xl">📚</span>
+                        <div class="text-left">
+                            <div class="font-bold text-lg">ด่าน 4: ดูรูปภาพแล้วเลือกคำที่ถูกต้อง (จากคลังคำ)</div>
+                        </div>
+                    </div>
+                    <span id="lock-lv4" class="text-xl">🔒</span>
+                </button>
+
+                <!-- ด่าน 5 -->
+                <button onclick="startLevel(5)" id="btn-lv5" class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-pink-400 to-rose-500 hover:from-pink-500 hover:to-rose-600 text-white rounded-2xl shadow-md transform active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-3xl">👂</span>
+                        <div class="text-left">
+                            <div class="font-bold text-lg">ด่าน 5: ฟังคำศัพท์แล้วเลือกคำที่ถูกต้อง</div>
+                        </div>
+                    </div>
+                    <span id="lock-lv5" class="text-xl">🔒</span>
+                </button>
+
+                <!-- ด่าน 6 -->
+                <button onclick="startLevel(6)" id="btn-lv6" class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-red-400 to-orange-500 hover:from-red-500 hover:to-orange-600 text-white rounded-2xl shadow-md transform active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-3xl">📣</span>
+                        <div class="text-left">
+                            <div class="font-bold text-lg">ด่าน 6: ฝึกอ่านออกเสียงคำด้วยตนเอง</div>
+                        </div>
+                    </div>
+                    <span id="lock-lv6" class="text-xl">🔒</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. หน้าจอสำหรับการเล่นด่านท้าทาย -->
+        <section id="screen-game" class="hidden w-full flex flex-col space-y-4">
+            
+            <!-- แผงข้อมูลคะแนนและความก้าวหน้าขณะเล่นด่าน -->
+            <div class="bg-white rounded-2xl p-4 shadow-md border-2 border-orange-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center justify-between md:justify-start md:space-x-4">
+                    <span id="gameLevelTitle" class="bg-orange-500 text-white text-sm font-bold px-3 py-1 rounded-full">ระดับ 1</span>
+                    <span class="text-amber-800 font-bold">
+                        ข้อที่: <span id="currentQuestionNo" class="text-orange-600 text-lg">1</span> / 15
+                    </span>
+                    <span class="text-amber-800 font-bold hidden md:inline">|</span>
+                    <span class="text-amber-800 font-bold">
+                        คะแนนสะสมด่านนี้: <span id="currentLevelScore" class="text-green-600 text-lg">0</span>
+                    </span>
+                </div>
+                
+                <!-- แถบความคืบหน้า (Progress Bar) -->
+                <div class="flex-grow max-w-md flex items-center space-x-2">
+                    <div class="w-full bg-orange-100 rounded-full h-4 overflow-hidden border border-orange-200">
+                        <div id="gameProgressBar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="progressBarPercent" class="text-xs font-bold text-orange-600 min-w-[32px] text-right">0%</span>
+                </div>
+
+                <!-- ปุ่มกลับเมนูหลักและเริ่มใหม่ -->
+                <div class="flex space-x-2 justify-end">
+                    <button onclick="goToMenu()" class="text-sm bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-1.5 rounded-xl transition-all">
+                        🏠 เมนู
+                    </button>
+                    <button onclick="confirmRestartLevel()" class="text-sm bg-red-100 hover:bg-red-200 text-red-700 font-bold px-3 py-1.5 rounded-xl transition-all">
+                        🔄 เริ่มใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- ส่วนการแสดงโจทย์และตัวเลือกแบบขยายกรอบกว้างพิเศษ -->
+            <div id="gamePlayArea" class="bg-white rounded-3xl p-6 md:p-8 shadow-lg border-4 border-orange-100 min-h-[480px] w-full flex flex-col justify-center items-center relative overflow-hidden">
+                <!-- เนื้อหาคำถามจะถูกเรนเดอร์ในนี้โดย JS -->
+            </div>
+        </section>
+
+        <!-- 3. หน้าสรุปผลคะแนนพร้อมถ้วยรางวัลเกียรติยศ -->
+        <section id="screen-summary" class="hidden w-full max-w-xl bg-white rounded-3xl p-6 md:p-8 shadow-xl border-4 border-amber-300 text-center animate-pop">
+            <h2 class="text-3xl md:text-4xl font-bold text-orange-600 mb-2">🎉 เย้! สำเร็จแล้วค่ะ 🎉</h2>
+            <p id="summarySubTitle" class="text-amber-700 mb-6 text-base md:text-lg">คุณเก่งมากๆ เลยนะคะที่ผ่านด่านนี้มาได้</p>
+
+            <!-- กล่องแสดงเหรียญรางวัลใหญ่ -->
+            <div class="mb-6 flex flex-col items-center">
+                <div id="rewardMedalContainer" class="text-8xl md:text-9xl animate-float mb-2 filter drop-shadow">
+                    🥇
+                </div>
+                <div id="rewardMedalTitle" class="text-2xl md:text-3xl font-bold text-amber-600">เหรียญทอง</div>
+                <p id="rewardMedalDesc" class="text-amber-800/80 text-sm mt-1">ยอดเยี่ยมที่สุดค่ะ! ตอบถูกเกือบทั้งหมดเลยนะคะ เจ้ากระรอกน้อยประทับใจมากค่ะ!</p>
+            </div>
+
+            <!-- รายละเอียดคะแนนและความแม่นยำ -->
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="bg-orange-50/70 rounded-2xl p-3 border border-orange-100">
+                    <span class="text-xs text-amber-700 block">คะแนนที่ได้</span>
+                    <strong id="summaryScoreText" class="text-2xl md:text-3xl text-orange-600">150</strong>
+                </div>
+                <div class="bg-emerald-50/70 rounded-2xl p-3 border border-emerald-100">
+                    <span class="text-xs text-emerald-800 block">เปอร์เซ็นต์ความสำเร็จ</span>
+                    <strong id="summaryPercentText" class="text-2xl md:text-3xl text-emerald-600">100%</strong>
+                </div>
+                <div class="bg-blue-50/70 rounded-2xl p-3 border border-blue-100">
+                    <span class="text-xs text-blue-800 block">ตอบถูกทั้งหมด</span>
+                    <strong id="summaryCorrectCount" class="text-xl md:text-2xl text-blue-600">15</strong>
+                    <span class="text-xs text-blue-800">ครั้ง</span>
+                </div>
+                <div class="bg-red-50/70 rounded-2xl p-3 border border-red-100">
+                    <span class="text-xs text-red-800 block">ตอบผิดสะสม</span>
+                    <strong id="summaryWrongCount" class="text-xl md:text-2xl text-red-600">0</strong>
+                    <span class="text-xs text-red-800">ครั้ง</span>
+                </div>
+            </div>
+
+            <!-- เมนูนำทางถัดไป -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="goToMenu()" class="flex-1 p-4 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded-2xl shadow-md transition-all text-lg">
+                    🏠 กลับเมนูหลัก
+                </button>
+                <button id="summaryNextLevelBtn" onclick="nextLevelFromSummary()" class="flex-1 p-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-2xl shadow-md transition-all text-lg transform active:scale-95">
+                    🚀 ด่านถัดไปเลยค่ะ!
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- เอฟเฟกต์แอนิเมชันสำหรับความยินดี -->
+    <div id="starContainer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+    <footer class="p-4 text-center text-xs text-amber-800/60 flex flex-col items-center space-y-2 border-t border-orange-100 bg-orange-50/30">
+        <p>กลุ่มงานการศึกษาพิเศษ สถาบันพัฒนาการเด็กราชนครินทร์</p>
+    </footer>
+
+    <!-- ยืนยันการล้างประวัติการเล่น -->
+    <div id="resetConfirmModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center border-4 border-amber-200 shadow-2xl animate-pop">
+            <span class="text-5xl block mb-2">⚠️</span>
+            <h4 class="text-xl font-bold text-orange-600">เริ่มการผจญภัยใหม่ทั้งหมดนะคะ?</h4>
+            <p class="text-sm text-amber-800/80 mt-2 mb-6">ความก้าวหน้าและการปลดล็อกในเลเวลต่างๆ ของคุณจะถูกล้างและเริ่มด่านที่ 1 ใหม่อีกครั้งค่ะ</p>
+            <div class="flex space-x-3">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-all">ยกเลิก</button>
+                <button onclick="resetProgress()" class="flex-1 py-2.5 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition-all">ใช่ค่ะ, รีเซ็ตเลย</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- โค้ดโมดอลยืนยันการเริ่มด่านใหม่ -->
+    <div id="restartConfirmModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center border-4 border-amber-200 shadow-2xl animate-pop">
+            <span class="text-5xl block mb-2">🔄</span>
+            <h4 class="text-xl font-bold text-orange-600">ต้องการเริ่มด่านนี้ใหม่นะคะ?</h4>
+            <p class="text-sm text-amber-800/80 mt-2 mb-6">คะแนนสะสมรวมถึงข้อมูลคำตอบในเฉพาะด่านนี้จะถูกตั้งค่ากลับไปที่ 0 ค่ะ</p>
+            <div class="flex space-x-3">
+                <button onclick="closeRestartModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-all">ยกเลิก</button>
+                <button onclick="restartLevelConfirm()" class="flex-1 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl transition-all">ตกลงค่ะ, เริ่มใหม่</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ข้อความเตือนสำหรับหน้าจอจำลองข้อความแจ้งเตือน Custom Toast -->
+    <div id="customToast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-amber-900 text-white px-5 py-3 rounded-full text-base font-bold shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none z-50 flex items-center space-x-2">
+        <span id="toastIcon">✨</span>
+        <span id="toastMessage">ข้อความแจ้งเตือนค่ะ!</span>
+    </div>
+
+    <script>
+        // ข้อมูลหลักของคำศัพท์และรูปภาพ
+        const storyItems = [
+            { word: "กระต่าย", image: "กระต่าย.png", emoji: "🐰" },
+            { word: "กระรอก", image: "กระรอก.png", emoji: "🐿️" },
+            { word: "กลิ่นหอม", image: "กลิ่นหอม.png", emoji: "🌸" },
+            { word: "ขอบคุณ", image: "ขอบคุณ.png", emoji: "🙏" },
+            { word: "ความสุข", image: "ความสุข.png", emoji: "💖" },
+            { word: "ช่วยกัน", image: "ช่วยกัน.png", emoji: "🤝" },
+            { word: "ต้นไม้", image: "ต้นไม้.png", emoji: "🌳" },
+            { word: "ผลไม้", image: "ผลไม้.png", emoji: "🍎" },
+            { word: "รู้ไหม", image: "รู้ไหม.png", emoji: "❓" },
+            { word: "วันหนึ่ง", image: "วันหนึ่ง.png", emoji: "☀️" },
+            { word: "สีขาว", image: "สีขาว.png", emoji: "⬜" },
+            { word: "สีแดง", image: "สีแดง.png", emoji: "🟥" },
+            { word: "หัวเราะ", image: "หัวเราะ.png", emoji: "😄" },
+            { word: "อร่อย", image: "อร่อย.png", emoji: "😋" },
+            { word: "อาหาร", image: "อาหาร.png", emoji: "🍲" }
+        ];
+
+        // คลังคำพูดชื่นชมสไตล์น่ารักใจดี
+        const emotionalPraises = [
+            "เก่งมากค่ะ!",
+            "ดีมากค่ะ!",
+            "เยี่ยมไปเลยค่ะ!",
+            "สุดยอดค่ะ!",
+            "ถูกต้องค่ะ!"
+        ];
+
+        let audioCtx = null;
+        let soundEnabled = true;
+        let useOnlineVoice = true; 
+        let voices = [];
+        let thVoiceAvailable = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function checkThaiVoice() {
+            if (typeof speechSynthesis !== 'undefined') {
+                voices = window.speechSynthesis.getVoices();
+                const thVoice = voices.find(v => v.lang === 'th-TH' || v.lang.includes('th') || v.lang.includes('TH'));
+                thVoiceAvailable = !!thVoice;
+                if (!thVoiceAvailable) {
+                    useOnlineVoice = true;
+                }
+                updateVoiceBtnUI();
+            }
+        }
+        if (typeof speechSynthesis !== 'undefined') {
+            speechSynthesis.onvoiceschanged = checkThaiVoice;
+            checkThaiVoice();
+        }
+
+        function toggleVoiceEngine() {
+            if (!thVoiceAvailable && useOnlineVoice) {
+                showToast("เครื่องไม่มีระบบเสียงภาษาไทยแบบออฟไลน์ จึงล็อคให้ใช้ระบบออนไลน์เพื่อความชัดเจนค่ะ", "🤖");
+                return;
+            }
+            useOnlineVoice = !useOnlineVoice;
+            updateVoiceBtnUI();
+            if (useOnlineVoice) {
+                showToast("🤖 เปิดเสียงออนไลน์: เสียงพากย์หญิงคมชัดเสถียรที่สุดค่ะ", "🧠");
+            } else {
+                showToast("🔊 เปิดเสียงในเครื่อง: รันเสียงออฟไลน์ในตัวค่ะ", "📱");
+            }
+        }
+
+        function updateVoiceBtnUI() {
+            const btn = document.getElementById('voiceEngineBtn');
+            if (btn) {
+                if (useOnlineVoice) {
+                    btn.innerText = "🤖 เสียงอ่าน: ระบบออนไลน์";
+                    btn.className = "text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-full font-bold transition-all border border-blue-200";
+                } else {
+                    btn.innerText = "🔊 เสียงอ่าน: ระบบเครื่อง";
+                    btn.className = "text-xs bg-orange-100 hover:bg-orange-200 text-orange-800 px-3 py-2 rounded-full font-bold transition-all border border-orange-200";
+                }
+            }
+        }
+
+        function playSynthSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    const now = audioCtx.currentTime;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); 
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); 
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    const now = audioCtx.currentTime;
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.setValueAtTime(120, now + 0.15);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'complete') {
+                    const now = audioCtx.currentTime;
+                    osc.type = 'triangle';
+                    const freqs = [261.63, 329.63, 392.00, 523.25, 659.25, 1046.50];
+                    freqs.forEach((f, index) => {
+                        osc.frequency.setValueAtTime(f, now + (index * 0.08));
+                    });
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.7);
+                    osc.start(now);
+                    osc.stop(now + 0.7);
+                }
+            } catch (e) {
+                console.log("Audio synthesis blocked or unsupported.");
+            }
+        }
+
+        async function speakWord(text) {
+            if (!soundEnabled) return;
+            initAudio();
+
+            if (useOnlineVoice) {
+                try {
+                    const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=th&client=tw-ob&q=${encodeURIComponent(text)}`;
+                    const audio = new Audio(url);
+                    audio.play();
+                    return; 
+                } catch (e) {
+                    console.warn("Online TTS failed. Falling back:", e);
+                }
+            }
+
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel(); 
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'th-TH';
+                    utterance.rate = 0.85; 
+                    utterance.pitch = 1.2; 
+                    
+                    if (voices.length === 0) {
+                        voices = window.speechSynthesis.getVoices();
+                    }
+                    const thVoice = voices.find(v => v.lang === 'th-TH' || v.lang.includes('th') || v.lang.includes('TH'));
+                    if (thVoice) {
+                        utterance.voice = thVoice;
+                    }
+                    
+                    if (window.speechSynthesis.paused) {
+                        window.speechSynthesis.resume();
+                    }
+                    window.speechSynthesis.speak(utterance);
+                }
+            } catch (e) {
+                console.error("Local speech synthesis failed:", e);
+            }
+        }
+
+        function speakPraise() {
+            const randomPraise = emotionalPraises[Math.floor(Math.random() * emotionalPraises.length)];
+            speakWord(randomPraise);
+            showToast(randomPraise, "💖");
+        }
+
+        function testSpeakerSound() {
+            initAudio();
+            playSynthSound('correct'); 
+            setTimeout(() => {
+                speakWord("ยินดีต้อนรับเข้าสู่ดินแดนผลไม้ปริศนาของเจ้ากระรอกน้อยนะคะ!");
+            }, 300);
+        }
+
+        let userProgress = {
+            unlockedLevel: 1,
+            bestScore: 0
+        };
+
+        let gameState = {
+            currentLevel: 1,
+            currentQuestionIndex: 0,
+            shuffledQuestions: [],
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            isAnswering: false,
+            levelIncorrectAnswers: [] 
+        };
+
+        let speechUnlocked = false;
+        function unlockAudioAndSpeech() {
+            if (speechUnlocked) return;
+            initAudio();
+            
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                    const dummy = new SpeechSynthesisUtterance(' ');
+                    dummy.volume = 0;
+                    dummy.rate = 10;
+                    window.speechSynthesis.speak(dummy);
+                    speechUnlocked = true;
+                } catch(e) {}
+            }
+            window.removeEventListener('click', unlockAudioAndSpeech);
+            window.removeEventListener('touchstart', unlockAudioAndSpeech);
+        }
+        window.addEventListener('click', unlockAudioAndSpeech);
+        window.addEventListener('touchstart', unlockAudioAndSpeech);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            renderMenu();
+        });
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            if (soundEnabled) {
+                btn.innerText = '🔊';
+                showToast('🔈 เปิดเสียงสำเร็จค่ะ', '🔊');
+            } else {
+                btn.innerText = '🔇';
+                showToast('🔇 ปิดเสียงเสร็จสิ้นค่ะ', '🔇');
+            }
+        }
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem('squirrelGameProgressV6');
+                if (saved) {
+                    userProgress = JSON.parse(saved);
+                }
+            } catch (e) {}
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('squirrelGameProgressV6', JSON.stringify(userProgress));
+            } catch (e) {}
+        }
+
+        function confirmResetProgress() {
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+            document.getElementById('resetConfirmModal').classList.add('flex');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+            document.getElementById('resetConfirmModal').classList.remove('flex');
+        }
+
+        function resetProgress() {
+            userProgress = {
+                unlockedLevel: 1,
+                bestScore: 0
+            };
+            saveProgress();
+            closeResetModal();
+            renderMenu();
+            showToast('🔄 รีเซ็ตด่านทั้งหมดเป็นด่านแรกแล้วนะคะ!', '🐿️');
+        }
+
+        function showToast(message, icon = '✨') {
+            const toast = document.getElementById('customToast');
+            document.getElementById('toastIcon').innerText = icon;
+            document.getElementById('toastMessage').innerText = message;
+            toast.style.opacity = '1';
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2500);
+        }
+
+        function renderMenu() {
+            document.getElementById('screen-menu').classList.remove('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-summary').classList.add('hidden');
+
+            // บล็อกการคลิกด่านที่ยังไม่ได้ปลดล็อก
+            for (let i = 2; i <= 6; i++) {
+                const btn = document.getElementById(`btn-lv${i}`);
+                const lock = document.getElementById(`lock-lv${i}`);
+                if (userProgress.unlockedLevel >= i) {
+                    btn.disabled = false;
+                    if (lock) lock.innerText = "👉";
+                } else {
+                    btn.disabled = true;
+                    if (lock) lock.innerText = "🔒";
+                }
+            }
+        }
+
+        function goToMenu() {
+            renderMenu();
+        }
+
+        function startLevel(levelNum) {
+            gameState.currentLevel = levelNum;
+            gameState.currentQuestionIndex = 0;
+            gameState.score = 0;
+            gameState.correctCount = 0;
+            gameState.wrongCount = 0;
+            gameState.isAnswering = false;
+            gameState.levelIncorrectAnswers = [];
+
+            // สุ่มคำถามจากรายการหลัก
+            gameState.shuffledQuestions = [...storyItems].sort(() => Math.random() - 0.5);
+
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-summary').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            // อัปเดตหัวข้อเลเวลตามสิทธิ์ที่เล่น
+            const titles = [
+                "ด่าน 1: กิจกรรมให้อ่านคำตาม 🗣️",
+                "ด่าน 2: ฟังคำศัพท์แล้วเลือกภาพที่ตรงกัน 🔊",
+                "ด่าน 3: ดูรูปภาพแล้วเลือกคำที่ถูกต้อง 🖼️",
+                "ด่าน 4: ดูรูปภาพแล้วเลือกคำที่ถูกต้อง (จากคลังคำ) 📚",
+                "ด่าน 5: ฟังคำศัพท์แล้วเลือกคำที่ถูกต้อง 👂",
+                "ด่าน 6: ฝึกอ่านออกเสียงคำด้วยตนเอง 📣"
+            ];
+            document.getElementById('gameLevelTitle').innerText = titles[levelNum - 1];
+
+            updateGameStats();
+            renderQuestion();
+        }
+
+        function updateGameStats() {
+            document.getElementById('currentQuestionNo').innerText = gameState.currentQuestionIndex + 1;
+            document.getElementById('currentLevelScore').innerText = gameState.score;
+            
+            const total = gameState.shuffledQuestions.length;
+            const percent = Math.round((gameState.currentQuestionIndex / total) * 100);
+            document.getElementById('gameProgressBar').style.width = `${percent}%`;
+            document.getElementById('progressBarPercent').innerText = `${percent}%`;
+        }
+
+        function renderQuestion() {
+            gameState.isAnswering = false;
+            gameState.levelIncorrectAnswers = [];
+            const container = document.getElementById('gamePlayArea');
+            container.innerHTML = "";
+
+            const currentItem = gameState.shuffledQuestions[gameState.currentQuestionIndex];
+
+            if (gameState.currentLevel === 1) {
+                // --- ด่าน 1: อ่านตาม (แสดงการ์ดฉบับเต็มเพื่อการเรียนสะกดคำ) ---
+                container.innerHTML = `
+                    <div class="text-center space-y-6 max-w-lg w-full flex flex-col items-center">
+                        <img src="${currentItem.image}" alt="${currentItem.word}" class="h-48 md:h-64 object-contain animate-word-bounce rounded-3xl shadow-md border-4 border-white bg-white" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div class="text-9xl mb-2 animate-word-bounce hidden" style="font-size: 11rem;">${currentItem.emoji}</div>
+                        <h3 class="text-5xl md:text-6xl font-bold text-amber-900 bg-amber-50 px-8 py-3 rounded-2xl border-2 border-amber-200 tracking-wider">${currentItem.word}</h3>
+                        <p class="text-lg text-amber-700/80">อ่านคำศัพท์ตามเสียงที่ได้ยิน</p>
+                        <div class="flex space-x-4 w-full">
+                            <button onclick="speakCurrentWord()" class="flex-1 p-5 bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-orange-600 text-white rounded-2xl shadow-lg transform active:scale-95 transition-all text-xl font-bold flex items-center justify-center space-x-2">
+                                <span class="text-2xl pulse-speaker">🔊</span>
+                                <span>กดเพื่อฟังเสียง</span>
+                            </button>
+                            <button onclick="nextQuestion(true)" class="flex-1 p-5 bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white rounded-2xl shadow-lg transform active:scale-95 transition-all text-xl font-bold flex items-center justify-center space-x-2">
+                                <span>อ่านเรียบร้อยแล้ว 👉</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                speakCurrentWord();
+            } 
+            else if (gameState.currentLevel === 2) {
+                // --- ด่าน 2: ฟังแล้วเลือกรูปภาพ (แสดงภาพเต็มพร้อมคำศัพท์) ---
+                const options = getRandomOptions(currentItem, 'image');
+                let cardsHtml = "";
+                options.forEach(opt => {
+                    cardsHtml += `
+                        <button onclick="handleAnswer('${opt.word}', this)" class="bg-white hover:bg-orange-50 border-4 border-orange-100 hover:border-orange-300 rounded-3xl p-4 md:p-6 flex flex-col items-center justify-center space-y-3 transition-all transform hover:-translate-y-1 active:scale-95 shadow-md h-full w-full">
+                            <img src="${opt.image}" alt="${opt.word}" class="w-full h-40 md:h-56 object-contain rounded-xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <div class="text-8xl md:text-9xl filter drop-shadow-md hidden">${opt.emoji}</div>
+                        </button>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <div class="text-center w-full flex flex-col items-center justify-center space-y-6">
+                        <button onclick="speakCurrentWord()" class="bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-amber-950 px-8 py-4 rounded-3xl font-bold transition-all shadow-md active:scale-95 text-xl flex items-center space-x-3 mb-2 animate-bounce">
+                            <span class="text-2xl pulse-speaker">🔊</span>
+                            <span>กดเพื่อฟังเสียง</span>
+                        </button>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 w-full max-w-4xl">
+                            ${cardsHtml}
+                        </div>
+                    </div>
+                `;
+                speakCurrentWord();
+            }
+            else if (gameState.currentLevel === 3) {
+                // --- ด่าน 3: ดูรูปภาพแล้วเลือกคำศัพท์ (แสดงภาพเต็มพร้อมคำศัพท์) ---
+                const options = getRandomOptions(currentItem, 'word');
+                let buttonsHtml = "";
+                options.forEach(opt => {
+                    buttonsHtml += `
+                        <button onclick="handleAnswer('${opt.word}', this)" class="w-full p-4 md:p-5 bg-amber-50 hover:bg-orange-100 border-2 border-amber-200 text-amber-900 rounded-2xl font-bold text-2xl transition-all transform active:scale-95 hover:shadow-md">
+                            ${opt.word}
+                        </button>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center w-full max-w-4xl">
+                        <div class="flex flex-col items-center">
+                            <img src="${currentItem.image}" alt="${currentItem.word}" class="w-full max-w-[16rem] md:max-w-xs object-contain animate-float rounded-3xl shadow-lg border-8 border-white bg-white" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <div class="text-9xl md:text-10xl mb-2 animate-float filter drop-shadow-lg hidden" style="font-size: 11rem;">${currentItem.emoji}</div>
+                        </div>
+                        <div class="space-y-4">
+                            <h3 class="text-xl font-bold text-amber-800 text-center md:text-left mb-2">⭐ ภาพนี้ตรงกับคำภาษาไทยคำไหนคะ?</h3>
+                            ${buttonsHtml}
+                        </div>
+                    </div>
+                `;
+            }
+            else if (gameState.currentLevel === 4) {
+                // --- ด่าน 4: ดูภาพเลือกคำศัพท์จากคลังคำทั้งหมด (ใช้ Smart Cropping ตัดคำสะกดท้ายการ์ดออก) ---
+                let wordsGridHtml = "";
+                storyItems.forEach(item => {
+                    wordsGridHtml += `
+                        <button id="wordbtn-${item.word}" onclick="handleWordBankAnswer('${item.word}', this)" class="p-3 bg-white hover:bg-orange-50 border-2 border-orange-200 rounded-xl font-bold text-lg md:text-xl text-orange-950 transition-all shadow-sm active:scale-95">
+                            ${item.word}
+                        </button>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <div class="flex flex-col items-center w-full space-y-6">
+                        <div class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
+                            <!-- ปรับเป็นภาพเต็มความกว้าง แต่ตัดเฉพาะข้อความด้านล่างออก -->
+                            <div class="w-40 h-48 md:w-56 md:h-64 overflow-hidden rounded-3xl shadow-md border-8 border-white bg-white relative flex-shrink-0">
+                                <img src="${currentItem.image}" alt="${currentItem.word}" class="w-full h-full object-cover object-top" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="text-8xl md:text-9xl animate-float filter drop-shadow hidden flex-col items-center justify-center w-full h-full pb-4">${currentItem.emoji}</div>
+                            </div>
+                            <div class="text-left bg-orange-50 border border-orange-200 p-4 rounded-2xl max-w-sm">
+                                <h4 class="font-bold text-amber-800 text-lg">💡 คลังศัพท์เจ้ากระรอก</h4>
+                                <p class="text-sm text-amber-700/80">ค้นหาคำศัพท์ด้านล่างที่ตรงกับภาพด้านบนนี้ค่ะ</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 w-full">
+                            ${wordsGridHtml}
+                        </div>
+                    </div>
+                `;
+            }
+            else if (gameState.currentLevel === 5) {
+                // --- ด่าน 5: ฟังคำศัพท์แล้วเลือกคำที่สะกดถูกต้องจากกระดานศัพท์ ---
+                let wordsGridHtml = "";
+                storyItems.forEach(item => {
+                    wordsGridHtml += `
+                        <button id="wordbtn-${item.word}" onclick="handleWordBankAnswer('${item.word}', this)" class="p-3 bg-white hover:bg-orange-50 border-2 border-orange-200 rounded-xl font-bold text-lg md:text-xl text-orange-950 transition-all shadow-sm active:scale-95">
+                            ${item.word}
+                        </button>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <div class="flex flex-col items-center w-full space-y-6">
+                        <button onclick="speakCurrentWord()" class="bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-amber-950 px-8 py-3.5 rounded-2xl font-bold transition-all shadow-md active:scale-95 text-lg flex items-center space-x-2 animate-bounce">
+                            <span class="text-xl pulse-speaker">🔊</span>
+                            <span>กดเพื่อฟังเสียง</span>
+                        </button>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 w-full">
+                            ${wordsGridHtml}
+                        </div>
+                    </div>
+                `;
+                speakCurrentWord();
+            }
+            else if (gameState.currentLevel === 6) {
+                // --- ด่าน 6: ฝึกอ่านสปีดรันด้วยตนเอง (คำโตๆ ไม่มีภาพ) ---
+                container.innerHTML = `
+                    <div class="text-center space-y-6 max-w-lg w-full flex flex-col items-center justify-center">
+                        <p class="text-lg font-bold text-orange-600">🎯 ฝึกอ่านออกเสียงคำศัพท์:</p>
+                        <h3 class="text-6xl md:text-7xl font-extrabold text-amber-950 bg-amber-50 px-12 py-6 rounded-3xl border-4 border-amber-200 tracking-wider min-h-[140px] flex items-center justify-center animate-pop">${currentItem.word}</h3>
+                        <p class="text-amber-700/80">ลองพยายามฝึกอ่านเสียงดังๆ ด้วยตนเองนะคะ</p>
+                        <div class="flex space-x-4 w-full">
+                            <button onclick="speakCurrentWord()" class="flex-1 p-5 bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-amber-400 hover:to-yellow-500 text-amber-950 rounded-2xl shadow-lg transform active:scale-95 transition-all text-xl font-bold flex items-center justify-center space-x-2">
+                                <span class="text-2xl">🔊</span>
+                                <span>ฟังคำเฉลย</span>
+                            </button>
+                            <button onclick="nextQuestion(true)" class="flex-1 p-5 bg-gradient-to-r from-red-400 to-orange-500 hover:from-red-500 hover:to-orange-600 text-white rounded-2xl shadow-lg transform active:scale-95 transition-all text-xl font-bold flex items-center justify-center space-x-2">
+                                <span>คำถัดไป 👉</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function speakCurrentWord() {
+            const currentItem = gameState.shuffledQuestions[gameState.currentQuestionIndex];
+            if (currentItem) {
+                speakWord(currentItem.word);
+            }
+        }
+
+        function getRandomOptions(correctItem, mode) {
+            let options = [correctItem];
+            const otherItems = storyItems.filter(item => item.word !== correctItem.word);
+            
+            // สุ่มเพิ่มเติมอีก 2 คำศัพท์
+            const shuffledOthers = [...otherItems].sort(() => Math.random() - 0.5);
+            options.push(shuffledOthers[0], shuffledOthers[1]);
+
+            // สลับลำดับคำตอบ
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        // ตัวประมวลผลคำตอบของด่านที่มีตัวเลือกสุ่ม 3 แบบ
+        function handleAnswer(selectedWord, element) {
+            if (gameState.isAnswering) return;
+            gameState.isAnswering = true;
+
+            const correctItem = gameState.shuffledQuestions[gameState.currentQuestionIndex];
+            const isCorrect = selectedWord === correctItem.word;
+
+            if (isCorrect) {
+                element.className = element.className.replace('bg-white', 'bg-emerald-100');
+                element.className = element.className.replace('bg-amber-50', 'bg-emerald-100');
+                element.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                
+                playSynthSound('correct');
+                // หน่วงเวลาให้เสียงเอฟเฟกต์จบก่อน ค่อยเล่นเสียงชื่นชม
+                setTimeout(() => speakPraise(), 400); 
+                
+                gameState.score += 10;
+                gameState.correctCount++;
+                createStarsEffect(element);
+                
+                // เพิ่มเวลาหน่วงเป็น 2.5 วินาที เพื่อให้เสียงชื่นชมพูดจบก่อนเปลี่ยนข้อ
+                setTimeout(() => nextQuestion(), 2500); 
+            } else {
+                element.classList.add('border-red-500', 'bg-red-50', 'text-red-950', 'animate-shake');
+                playSynthSound('wrong');
+                gameState.wrongCount++;
+                
+                setTimeout(() => speakWord("ลองพยายามใหม่อีกครั้งนะคะ"), 200);
+                
+                setTimeout(() => {
+                    element.classList.remove('animate-shake');
+                    gameState.isAnswering = false;
+                }, 1500);
+            }
+        }
+
+        // ตัวประมวลผลคำตอบของด่านคลังคำทั้งหมด (ด่าน 4-5)
+        function handleWordBankAnswer(selectedWord, element) {
+            if (gameState.isAnswering) return;
+
+            const correctItem = gameState.shuffledQuestions[gameState.currentQuestionIndex];
+            const isCorrect = selectedWord === correctItem.word;
+
+            if (isCorrect) {
+                gameState.isAnswering = true;
+                element.className = "p-3 bg-emerald-500 text-white border-2 border-emerald-600 rounded-xl font-bold text-lg md:text-xl transition-all shadow-md active:scale-95";
+                
+                playSynthSound('correct');
+                // หน่วงเวลาให้เสียงเอฟเฟกต์จบก่อน ค่อยเล่นเสียงชื่นชม
+                setTimeout(() => speakPraise(), 400); 
+                
+                gameState.score += 10;
+                gameState.correctCount++;
+                createStarsEffect(element);
+                
+                // เพิ่มเวลาหน่วงเป็น 2.5 วินาที เพื่อให้เสียงชื่นชมพูดจบก่อนเปลี่ยนข้อ
+                setTimeout(() => nextQuestion(), 2500); 
+            } else {
+                // ถ้าตอบผิด ให้ทำสีเทาทึบและปิดการทำงานของปุ่ม
+                element.className = "p-3 bg-gray-200 text-gray-400 border-2 border-gray-300 rounded-xl font-bold text-lg md:text-xl cursor-not-allowed";
+                element.disabled = true;
+                
+                playSynthSound('wrong');
+                gameState.wrongCount++;
+                element.classList.add('animate-shake');
+                
+                setTimeout(() => speakWord("อุ๊ย ยังไม่ใช่นะคะ"), 200);
+                
+                setTimeout(() => {
+                    element.classList.remove('animate-shake');
+                }, 500);
+            }
+        }
+
+        function nextQuestion(forceNext = false) {
+            if (forceNext) {
+                gameState.correctCount++;
+                gameState.score += 10;
+            }
+
+            gameState.currentQuestionIndex++;
+            updateGameStats();
+
+            if (gameState.currentQuestionIndex < gameState.shuffledQuestions.length) {
+                renderQuestion();
+            } else {
+                showGameSummary();
+            }
+        }
+
+        function showGameSummary() {
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-summary').classList.remove('hidden');
+
+            playSynthSound('complete');
+
+            const totalQuestions = gameState.shuffledQuestions.length;
+            const accuracyPercent = Math.round((gameState.correctCount / (gameState.correctCount + gameState.wrongCount || 1)) * 100);
+
+            document.getElementById('summaryScoreText').innerText = gameState.score;
+            document.getElementById('summaryPercentText').innerText = `${accuracyPercent}%`;
+            document.getElementById('summaryCorrectCount').innerText = gameState.correctCount;
+            document.getElementById('summaryWrongCount').innerText = gameState.wrongCount;
+
+            // บันทึกความก้าวหน้าและการปลดล็อกด่าน
+            if (gameState.score > userProgress.bestScore) {
+                userProgress.bestScore = gameState.score;
+            }
+
+            // ถ้าผ่านด่านปัจจุบัน ให้ปลดล็อกด่านถัดไป
+            if (gameState.currentLevel === userProgress.unlockedLevel && userProgress.unlockedLevel < 6) {
+                userProgress.unlockedLevel = gameState.currentLevel + 1;
+                showToast(`🎉 ปลดล็อกด่านที่ ${userProgress.unlockedLevel} แล้วนะคะ!`, '🏆');
+            }
+            saveProgress();
+
+            // คํานวณเหรียญรางวัล
+            const medalContainer = document.getElementById('rewardMedalContainer');
+            const medalTitle = document.getElementById('rewardMedalTitle');
+            const medalDesc = document.getElementById('rewardMedalDesc');
+
+            if (gameState.wrongCount === 0) {
+                medalContainer.innerText = "👑";
+                medalTitle.innerText = "เกียรติยศระดับเพชร";
+                medalDesc.innerText = "อัจฉริยะที่สุดเลยค่ะ! ตอบถูกต้องครบถ้วนสมบูรณ์ไม่มีข้อผิดพลาดเลยนะคะ!";
+            } else if (gameState.wrongCount <= 3) {
+                medalContainer.innerText = "🥇";
+                medalTitle.innerText = "เหรียญทองยอดนักเรียน";
+                medalDesc.innerText = "สุดยอดไปเลยค่ะคุณหนูคนเก่ง! เก่งกาจและมีความแม่นยำสูงมากเลยนะคะ!";
+            } else if (gameState.wrongCount <= 7) {
+                medalContainer.innerText = "🥈";
+                medalTitle.innerText = "เหรียญเงินเก่งมาก";
+                medalDesc.innerText = "เก่งมากเลยนะคะ! พัฒนาฝีมือความก้าวหน้าอย่างต่อเนื่องไปด้วยกันค่ะ!";
+            } else {
+                medalContainer.innerText = "🥉";
+                medalTitle.innerText = "เหรียญทองแดงนักพยายาม";
+                medalDesc.innerText = "ดีใจที่เห็นถึงความตั้งใจค่ะ! ลองมาลุยซ้ำอีกครั้งเพื่อคว้าเหรียญรางวัลทองนะคะ!";
+            }
+
+            // จัดการแสดงปุ่มเล่นด่านถัดไป
+            const nextBtn = document.getElementById('summaryNextLevelBtn');
+            if (gameState.currentLevel < 6) {
+                nextBtn.classList.remove('hidden');
+                nextBtn.innerText = `🚀 เล่นด่านที่ ${gameState.currentLevel + 1} ต่อเลย!`;
+            } else {
+                nextBtn.classList.add('hidden');
+            }
+        }
+
+        function nextLevelFromSummary() {
+            if (gameState.currentLevel < 6) {
+                startLevel(gameState.currentLevel + 1);
+            }
+        }
+
+        function confirmRestartLevel() {
+            document.getElementById('restartConfirmModal').classList.remove('hidden');
+            document.getElementById('restartConfirmModal').classList.add('flex');
+        }
+
+        function closeRestartModal() {
+            document.getElementById('restartConfirmModal').classList.add('hidden');
+            document.getElementById('restartConfirmModal').classList.remove('flex');
+        }
+
+        function restartLevelConfirm() {
+            closeRestartModal();
+            startLevel(gameState.currentLevel);
+        }
+
+        // เอฟเฟกต์พลุดาวระยิบระยับเวลาตอบถูกสไตล์ปฐมวัย
+        function createStarsEffect(targetElement) {
+            const container = document.getElementById('starContainer');
+            const rect = targetElement.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 15; i++) {
+                const star = document.createElement('div');
+                star.innerText = ['✨', '⭐', '🌸', '🎉', '🍎'][Math.floor(Math.random() * 5)];
+                star.style.position = 'fixed';
+                star.style.left = `${centerX}px`;
+                star.style.top = `${centerY}px`;
+                star.style.fontSize = `${Math.random() * 20 + 20}px`;
+                star.style.pointerEvents = 'none';
+                star.style.transition = 'all 1s cubic-bezier(0.25, 1, 0.5, 1)';
+                container.appendChild(star);
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 150 + 50;
+                const destX = centerX + Math.cos(angle) * distance;
+                const destY = centerY + Math.sin(angle) * distance;
+
+                requestAnimationFrame(() => {
+                    star.style.transform = `translate(${destX - centerX}px, ${destY - centerY}px) scale(0)`;
+                    star.style.opacity = '0';
+                });
+
+                setTimeout(() => star.remove(), 1000);
+            }
+        }
+    </script>
+</body>
+</html>
